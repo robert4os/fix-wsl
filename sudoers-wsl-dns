@@ -5,7 +5,7 @@
 # Required for cron job to work unattended
 
 # Allow tee to append to /etc/hosts
-rohoff ALL=(ALL) NOPASSWD: /usr/bin/tee -a /etc/hosts
+__USER__ ALL=(ALL) NOPASSWD: /usr/bin/tee -a /etc/hosts
 
 # Allow sed to edit /etc/hosts in-place (for removing old entries)
-rohoff ALL=(ALL) NOPASSWD: /usr/bin/sed -i * /etc/hosts
+__USER__ ALL=(ALL) NOPASSWD: /usr/bin/sed -i * /etc/hosts

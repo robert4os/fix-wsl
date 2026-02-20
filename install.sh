@@ -9,6 +9,19 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CRON_SCHEDULE="0 */6 * * *"  # Every 6 hours
 LOG_FILE="$SCRIPT_DIR/dns.log"
 
+# Load .env
+if [[ -f "$SCRIPT_DIR/.env" ]]; then
+    source "$SCRIPT_DIR/.env"
+else
+    echo "Error: .env file not found. Copy .env.example to .env and set WSL_USER."
+    exit 1
+fi
+
+if [[ -z "${WSL_USER:-}" ]]; then
+    echo "Error: WSL_USER not set in .env"
+    exit 1
+fi
+
 echo "=== WSL DNS Fix Installer ==="
 echo
 
@@ -23,8 +36,8 @@ echo "→ Making scripts executable..."
 chmod +x "$SCRIPT_DIR/fix-wsl-dns.sh"
 
 # 3. Install sudoers file
-echo "→ Installing sudoers config (requires sudo)..."
-sudo cp "$SCRIPT_DIR/sudoers-wsl-dns" /etc/sudoers.d/wsl-dns
+echo "→ Installing sudoers config for user '$WSL_USER' (requires sudo)..."
+sed "s/__USER__/$WSL_USER/g" "$SCRIPT_DIR/sudoers-wsl-dns" | sudo tee /etc/sudoers.d/wsl-dns > /dev/null
 sudo chmod 440 /etc/sudoers.d/wsl-dns
 echo "  ✓ Installed /etc/sudoers.d/wsl-dns"
 
