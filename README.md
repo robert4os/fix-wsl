@@ -23,7 +23,7 @@ This will:
 
 1. Make scripts executable
 2. Install a sudoers rule for passwordless `/etc/hosts` edits
-3. Set up a cron job to run every 6 hours
+3. Set up a cron job to run every hour and on WSL start
 4. Run the DNS fix immediately
 
 All steps are idempotent — safe to run multiple times.

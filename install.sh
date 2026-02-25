@@ -6,7 +6,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CRON_SCHEDULE="0 */6 * * *"  # Every 6 hours
+CRON_SCHEDULE="0 * * * *"  # Every hour
 LOG_FILE="$SCRIPT_DIR/dns.log"
 
 # Load .env
@@ -46,9 +46,10 @@ echo "→ Setting up cron job..."
 CRON_CMD="$SCRIPT_DIR/fix-wsl-dns.sh >> $LOG_FILE 2>&1"
 CRON_ENTRY="$CRON_SCHEDULE $CRON_CMD"
 
-# Remove old entry if exists, then add new
-(crontab -l 2>/dev/null | grep -v "fix-wsl-dns.sh"; echo "$CRON_ENTRY") | crontab -
-echo "  ✓ Cron job installed: $CRON_SCHEDULE"
+# Remove old entries if exist, then add new (hourly + on boot/WSL start)
+REBOOT_ENTRY="@reboot sleep 10 && $CRON_CMD"
+(crontab -l 2>/dev/null | grep -v "fix-wsl-dns.sh"; echo "$CRON_ENTRY"; echo "$REBOOT_ENTRY") | crontab -
+echo "  ✓ Cron job installed: $CRON_SCHEDULE + @reboot"
 
 # 5. Run fix immediately
 echo "→ Running DNS fix now..."
@@ -57,7 +58,7 @@ echo "→ Running DNS fix now..."
 echo
 echo "=== Installation complete ==="
 echo
-echo "The script will run automatically every 6 hours."
+echo "The script will run automatically every hour and on WSL start."
 echo "Logs: $LOG_FILE"
 echo
 echo "To uninstall:"

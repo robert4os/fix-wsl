@@ -9,8 +9,8 @@
 #   ./fix-wsl-dns.sh --check  # Just show what would change
 #   ./fix-wsl-dns.sh --clean  # Remove all managed entries
 #
-# Install cron (every 6 hours):
-#   (crontab -l 2>/dev/null; echo "0 */6 * * * ~/dev/fix-wsl/fix-wsl-dns.sh >> ~/dev/fix-wsl/dns.log 2>&1") | crontab -
+# Install cron (every hour + on WSL start):
+#   (crontab -l 2>/dev/null; echo "0 * * * * ~/dev/fix-wsl/fix-wsl-dns.sh >> ~/dev/fix-wsl/dns.log 2>&1"; echo "@reboot sleep 10 && ~/dev/fix-wsl/fix-wsl-dns.sh >> ~/dev/fix-wsl/dns.log 2>&1") | crontab -
 
 set -euo pipefail
 
